@@ -6,21 +6,21 @@ require('dotenv').config()
 
 const app = express()
 const port = 4040
-let name
-
-const storage = multer.diskStorage({
-  destination: function(req, file, cb) {
-    cb(null, './images')
+const { randomUUID } = require('node:crypto')
+const path = require('node:path')
+const types = new Map([['image/png', '.png'], ['image/jpeg', '.jpg'], ['image/webp', '.webp']])
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: path.join(__dirname, 'images'),
+    filename(req, file, cb) {
+      cb(null, randomUUID() + types.get(file.mimetype))
+    },
+  }),
+  fileFilter(req, file, cb) {
+    cb(null, types.has(file.mimetype))
   },
-  filename: function(req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9)
-    let ext = file.originalname.substring(file.originalname.lastIndexOf('.'), file.originalname.length);
-    name = file.fieldname + '-' + uniqueSuffix + ext
-    cb(null, name)
-  },
+  limits: { fileSize: 5 * 1024 * 1024 },
 })
-
-const upload = multer({ storage: storage })
 
 app.use(
   cors({
@@ -31,35 +31,38 @@ app.use(
 
 app.get('/', (req, res) => {
   try {
-    let data = fs.readFileSync('./data.json', { encoding: 'utf8', flag: 'r' })
+    let data = fs.readFileSync(path.join(__dirname, 'data.json'), { encoding: 'utf8', flag: 'r' })
     res.status(200).send(data)
   } catch (err) {
-    res.status(500).json(err.message)
+    res.sendStatus(500)
   }
 })
 
 app.post('/add', upload.single('image'), async (req, res) => {
   try {
-    let data = fs.readFileSync('./data.json', { encoding: 'utf8', flag: 'r' })
+    let data = fs.readFileSync(path.join(__dirname, 'data.json'), { encoding: 'utf8', flag: 'r' })
+    if (!req.file) return res.sendStatus(400)
     let obj = JSON.parse(data)
-    obj.push({ url: name, description: req.body.description })
+    obj.push({ url: req.file.filename, description: String(req.body.description || '') })
     data = JSON.stringify(obj)
-    fs.writeFileSync('./data.json',data)
+    fs.writeFileSync(path.join(__dirname, 'data.json'), data)
     res.status(200).end()
   } catch (err) {
-    res.status(500).json(err.message)
+    res.sendStatus(500)
   }
 })
 
 app.get('/:name', (req, res) => {
   try {
     const name = req.params.name
-    res.sendFile(`images/${name}`, { root: './' })
+    res.sendFile(name, { root: path.join(__dirname, 'images') })
   } catch (err) {
-    res.status(500).json(err.message)
+    res.sendStatus(500)
   }
 })
 
-app.listen(process.env.PORT || port, () => {
+if (require.main === module) app.listen(process.env.PORT || port, () => {
   console.log(`Server is listening at http://localhost:${port} `)
 })
+
+module.exports = app

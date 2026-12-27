@@ -1,18 +1,18 @@
 <div class="s-wpr">
-  <input class="input1" placeholder="Search" #f (search)="search(f.value)" type="search" />
+  <input class="input1" placeholder="Search" #f (input)="search(f.value)" type="search" />
   <a class="search" (click)="search(f.value)">
     <i class="fa-solid fa-magnifying-glass fa-2xl"></i>
   </a>
 </div>
 <div class="wpr">
   <div *ngFor="let d of data; let i = index" class="img">
-    <img (click)="openLightBox(i)" src="{{ api }}/{{ d.url }}" alt="" />
+    <img (click)="openLightBox(i)" src="{{ api }}/{{ d.url }}" [alt]="d.description" />
   </div>
 </div>
 <div *ngIf="openCheck" class="l-wpr">
   <div class="l-img">
     <p class="description">{{ Description }}</p>
-    <img class="ll-img" src="{{ api }}/{{ Img }}" alt="" />
+    <img class="ll-img" src="{{ api }}/{{ Img }}" [alt]="Description" />
   </div>
   <a class="cross" (click)="openCheck = false">
     <i class="fa-solid fa-xmark fa-2xl"></i>
@@ -28,11 +28,12 @@
   <a class="upload" (click)="formOpen = true">Add Images</a>
 </div>
 <div *ngIf="formOpen" class="l-wpr">
-  <form #form>
+  <form #form (submit)="$event.preventDefault(); submit(form)">
     <h3>Upload Image</h3>
-    <input #des placeholder="Description" type="text" name="description" />
-    <input #img type="file" name="image" />
-    <button (click)="submit(form, des, img)">Upload</button>
+    <input required placeholder="Description" type="text" name="description" />
+    <input required accept="image/png,image/jpeg,image/webp" type="file" name="image" />
+    <button type="submit" [disabled]="uploading">{{ uploading ? 'Uploading…' : 'Upload' }}</button>
+    <p *ngIf="uploadError" role="alert">{{ uploadError }}</p>
   </form>
   <a class="cross" (click)="formOpen = false">
     <i class="fa-solid fa-xmark fa-2xl"></i>

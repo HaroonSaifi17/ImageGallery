@@ -33,13 +33,14 @@ export class HeroSectionComponent implements OnInit {
   search(value: string): void {
     let searchdata: DataInterface[] = []
     this.copyData.forEach((element: DataInterface) => {
-      if (element.description.toLowerCase().startsWith(value.toLowerCase())) {
+      if (element.description.toLowerCase().includes(value.trim().toLowerCase())) {
         searchdata.push(element)
       }
     })
     this.data = searchdata
   }
   openLightBox(i: number) {
+    if (!this.data[i]) return
     if (i == 0) {
       this.leftCheck = false
     } else {
@@ -56,18 +57,21 @@ export class HeroSectionComponent implements OnInit {
     this.ii = i
   }
 
-  submit(form: HTMLFormElement, des: HTMLInputElement, img: any) {
-    const formData = new FormData()
-    formData.append('description', des.value)
-    formData.append('image', img.files[0])
-    console.log(formData, des.value, img.files[0])
-    fetch(`${this.api}/add`, {
-      method: 'POST',
-      body: formData,
-    })
-    form.reset()
-    setTimeout(() => {
-      window.location.reload()
-    }, 1000)
+  uploading = false
+  uploadError = ''
+  async submit(form: HTMLFormElement) {
+    if (this.uploading || !form.reportValidity()) return
+    this.uploading = true
+    this.uploadError = ''
+    try {
+      const response = await fetch(`${this.api}/add`, { method: 'POST', body: new FormData(form) })
+      if (!response.ok) throw new Error()
+      this.formOpen = false
+      this.getdata()
+    } catch {
+      this.uploadError = 'Upload failed. Choose a PNG, JPEG or WebP up to 5 MB and try again.'
+    } finally {
+      this.uploading = false
+    }
   }
 }

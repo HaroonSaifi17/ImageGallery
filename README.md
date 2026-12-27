@@ -1,43 +1,21 @@
- # Image Gallery
+# Image Gallery
 
-[![Express.js](https://img.shields.io/badge/Express.js-4.x-orange.svg)](https://expressjs.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-16.x-green.svg)](https://nodejs.org/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Angular Version](https://img.shields.io/badge/Angular-v14-red)](https://angular.io/)
+![Angular](https://img.shields.io/badge/Angular-16324f?style=flat) ![Express](https://img.shields.io/badge/Express-126e65?style=flat) ![Multer](https://img.shields.io/badge/Multer-455a79?style=flat)
 
-![Screenshot](screenshots/homepage.jpeg)
+Search a gallery by caption, browse full images in a lightbox and upload photos to a local library.
 
-The "imggallery" project is a web application developed using Express.js for the backend and Angular for the frontend. It allows users to upload, manage, and view image galleries. Key features include image upload, gallery management, image display, user authentication, search and filtering, responsive design, and a backend API for CRUD operations. The frontend UI is built with Angular to provide a seamless user experience.
+![Image Gallery homepage](screenshots/homepage.jpeg)
 
-### Features:
+## Getting started
 
+Run each package in a separate terminal from the repository root.
 
-### Setup:
+```sh
+cd server && bun install --frozen-lockfile && bun run start
+```
 
-1. **Clone the Repository:**
-   ```
-   git clone https://github.com/HaroonSaifi17/ImageGallery.git
-   ```
+```sh
+cd client && bun install --frozen-lockfile && bun run start
+```
 
-2. **Install Dependencies:**
-   ```
-   npm install
-   ```
-
-4. **Run the Server:**
-   ```
-   npm run test 
-   ```
-
-5. **Run the Client:**
-   ```
-   ng serve
-   ```
-
-### Contribution:
-
-Contributions are welcome! Feel free to submit pull requests or open issues for any suggestions, bug fixes, or improvements.
-
-### License:
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Open [localhost:4200](http://localhost:4200). The API on port 4040 stores captions in `server/data.json` and files in `server/images`. Use a single local server. Uploads are unauthenticated. Use JPEG, PNG or WebP files up to 5 MB.
